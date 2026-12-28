@@ -66,6 +66,8 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 
 ### 2. 手機設定
 
+每項權限的用途、開不起來時怎麼辦、怎麼收回，另見 [docs/phone-permissions.md](docs/phone-permissions.md)。
+
 打開「車上 Duet」：
 
 1. 開啟 **「顯示在其他應用程式上層」**，允許「車上 Duet」。
