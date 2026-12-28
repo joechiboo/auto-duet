@@ -10,8 +10,12 @@ import java.util.Set;
 final class MicTracker {
     /** 按下後多久還沒開始收音，就算沒成功。 */
     static final long START_TIMEOUT_MS = 15_000;
-    /** Duet 說話時麥克風可能暫停；安靜超過這段時間才當作結束。 */
-    static final long QUIET_MS = 30_000;
+    /**
+     * 沒在收音、也沒有聲音超過這段時間，就當作對話結束了（例如在手機上按了「結束對話」）。
+     * 實測 Duet 的語音對話從開始到結束麥克風一直開著，所以不必等太久；
+     * 留幾秒是怕它在收音與回答之間有短暫空檔。
+     */
+    static final long QUIET_MS = 5_000;
     /** 只剩聲音、沒有收音最多算這麼久；再久多半是音樂，不是 Duet。 */
     static final long SOUND_ONLY_MS = 120_000;
 

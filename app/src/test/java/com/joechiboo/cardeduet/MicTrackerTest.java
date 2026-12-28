@@ -19,8 +19,16 @@ public class MicTrackerTest {
         MicTracker t = new MicTracker(ids(7), 0);
         assertEquals(CallState.LISTENING, t.update(ids(7, 9), false, 2_000));
         assertEquals(CallState.LISTENING, t.update(ids(7), true, 20_000));   // Duet 正在回答
-        assertEquals(CallState.LISTENING, t.update(ids(7), false, 49_000));
-        assertEquals(CallState.IDLE, t.update(ids(7), false, 50_000));
+        assertEquals(CallState.LISTENING, t.update(ids(7), false, 24_000));
+        assertEquals(CallState.IDLE, t.update(ids(7), false, 25_000));
+    }
+
+    @Test public void endingOnThePhoneShowsWithinSeconds() {
+        MicTracker t = new MicTracker(ids(), 0);
+        assertEquals(CallState.LISTENING, t.update(ids(9), false, 1_000));
+        assertEquals(CallState.LISTENING, t.update(ids(9), false, 60_000));  // 麥克風一直開著
+        assertEquals(CallState.LISTENING, t.update(ids(), false, 64_500));   // 剛在手機上按了結束
+        assertEquals(CallState.IDLE, t.update(ids(), false, 65_000));
     }
 
     @Test public void musicAloneDoesNotKeepItListening() {
