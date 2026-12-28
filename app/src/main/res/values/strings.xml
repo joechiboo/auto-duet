@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">車上 Duet</string>
+    <string name="tap_service_label">車上 Duet：代按語音鈕</string>
+    <string name="tap_service_description">在車機按下「和 Duet 說話」後的幾秒內，替您按 Duet 畫面上的語音按鈕。只看得到 Duet 這一個 App，其他時間不動作，也不連網。</string>
+</resources>
