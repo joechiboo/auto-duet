@@ -11,6 +11,8 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -93,19 +95,48 @@ public final class SetupActivity extends Activity {
         });
         if (!DuetTapService.seen.isEmpty()) text("上次在 Duet 看到的按鈕：" + DuetTapService.seen, 13);
 
-        heading("4. 預設助理（選用）");
+        heading("4. 車機上的頻道快捷（選用）");
+        text("勾選的頻道會列在車機的清單裡，點了會先切到那個頻道再開始聽，比直接開始多兩三秒。"
+            + "頻道名稱會顯示在車機螢幕上，同車的人看得到。需要開啟代按服務。", 14);
+        button("重新讀取頻道", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Intent duet = getPackageManager().getLaunchIntentForPackage(DuetProbe.DUET);
+                if (!DuetTapService.isOn() || duet == null) { toast("請先安裝 Duet 並開啟代按服務"); return; }
+                toast("正在打開 Duet 的頻道清單，讀完會自己回來");
+                DuetTapService.armScan();
+                open(duet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }
+        });
+        java.util.List<String> known = Prefs.channels(this);
+        final java.util.List<String> onCar = Prefs.carChannels(this);
+        if (known.isEmpty()) text("還沒讀過頻道。", 14);
+        for (final String name : known) {
+            CheckBox box = new CheckBox(this);
+            box.setText(name);
+            box.setTextSize(16);
+            box.setChecked(onCar.contains(name));
+            box.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override public void onCheckedChanged(CompoundButton b, boolean checked) {
+                    Prefs.setCarChannel(SetupActivity.this, name, checked);
+                    DuetMediaService.refresh();
+                }
+            });
+            page.addView(box);
+        }
+
+        heading("5. 預設助理（選用）");
         text(probe.isAssistant ? "目前是 Claude Duet。" : "目前不是 Claude Duet，「叫出預設助理」兩項不能用。", 14);
         text("改成 Duet 後，車上的「Hey Google」與 Gemini 可能失效；改回來也在同一個畫面。", 14);
         button("開啟預設助理設定", new View.OnClickListener() {
             @Override public void onClick(View v) { open(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); }
         });
 
-        heading("5. 檢查報告");
+        heading("6. 檢查報告");
         text("列出這版 Duet 對外開放的入口，不含對話或帳號資料。", 14);
         button("複製報告", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 String all = probe.report + "\n[選用方式] " + method + "\n[代按服務] " + DuetTapService.isOn()
-                    + "\n[看到的按鈕] " + DuetTapService.seen + "\n[狀態] " + DuetCall.state();
+                    + "\n[看到的按鈕] " + DuetTapService.seen + "\n[車機頻道數] " + onCar.size() + "\n[狀態] " + DuetCall.state();
                 ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("車上 Duet", all));
                 toast("已複製");
             }

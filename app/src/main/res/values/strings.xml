@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">車上 Duet</string>
     <string name="tap_service_label">車上 Duet：代按語音鈕</string>
-    <string name="tap_service_description">在車機按下「和 Duet 說話」後的幾秒內，替您按 Duet 畫面上的語音按鈕。只看得到 Duet 這一個 App，其他時間不動作，也不連網。</string>
+    <string name="tap_service_description">在車機按下後的幾秒內，替您按 Duet 畫面上的語音按鈕；選了頻道時會先打開頻道清單切過去。在設定畫面按「重新讀取頻道」時會讀頻道名稱。只看得到 Duet 這一個 App，不讀對話內容，其他時間不動作，也不連網。</string>
 </resources>

@@ -34,12 +34,16 @@ public final class DuetMediaService extends MediaBrowserService implements DuetC
     private static final String ROOT_FLAT = "root-flat";
     private static final String FOLDER = "folder";
     private static final String TALK = "talk";
+    /** 後面接頻道名稱。 */
+    private static final String CHANNEL = "channel:";
     /** 即 BrowserRoot.EXTRA_RECENT。 */
     private static final String EXTRA_RECENT = "android.service.media.extra.RECENT";
     private static final String KEY_ROOT_FLAGS = "androidx.media.MediaBrowserCompat.Extras.KEY_ROOT_CHILDREN_SUPPORTED_FLAGS";
     /** Android Auto 的「自動開始播放音樂」會在剛連上時送播放；這段時間內的第一次不算。 */
     private static final long AUTOPLAY_MS = 5_000;
     private static final long KEY_GUARD_MS = 1_500;
+
+    private static DuetMediaService live;
 
     private MediaSession session;
     private Bitmap art;
@@ -56,9 +60,18 @@ public final class DuetMediaService extends MediaBrowserService implements DuetC
         setSessionToken(session.getSessionToken());
         DuetCall.setListener(this);
         onState(DuetCall.state());
+        live = this;
+    }
+
+    /** 設定畫面改了要放上車機的頻道：請車機重新讀清單。 */
+    static void refresh() {
+        if (live == null) return;
+        live.notifyChildrenChanged(ROOT_FLAT);
+        live.notifyChildrenChanged(FOLDER);
     }
 
     @Override public void onDestroy() {
+        live = null;
         DuetCall.setListener(null);
         session.release();
         super.onDestroy();
@@ -84,6 +97,9 @@ public final class DuetMediaService extends MediaBrowserService implements DuetC
         if (ROOT.equals(parent)) items.add(item(FOLDER, "Duet", null, MediaItem.FLAG_BROWSABLE));
         if (ROOT_FLAT.equals(parent) || FOLDER.equals(parent)) {
             items.add(item(TALK, "和 Duet 說話", "點一下就開始", MediaItem.FLAG_PLAYABLE));
+            for (String name : Prefs.carChannels(this)) {
+                items.add(item(CHANNEL + name, name, "切到這個頻道再開始", MediaItem.FLAG_PLAYABLE));
+            }
         }
         result.sendResult(items);
     }
@@ -94,8 +110,14 @@ public final class DuetMediaService extends MediaBrowserService implements DuetC
     }
 
     private final MediaSession.Callback callback = new MediaSession.Callback() {
-        @Override public void onPlayFromMediaId(String id, Bundle extras) { if (TALK.equals(id)) start(); }
-        @Override public void onPlayFromSearch(String query, Bundle extras) { start(); }
+        @Override public void onPlayFromMediaId(String id, Bundle extras) {
+            if (TALK.equals(id)) { start(null); return; }
+            if (id == null || !id.startsWith(CHANNEL)) return;
+            String name = id.substring(CHANNEL.length());
+            // 只接受設定畫面勾選過的頻道。
+            if (Prefs.carChannels(DuetMediaService.this).contains(name)) start(name);
+        }
+        @Override public void onPlayFromSearch(String query, Bundle extras) { start(null); }
         @Override public void onPlay() { play(); }
         @Override public void onPause() { stop(); }
         @Override public void onStop() { stop(); }
@@ -126,11 +148,11 @@ public final class DuetMediaService extends MediaBrowserService implements DuetC
             DuetCall.set(CallState.PRESS_AGAIN);
             return;
         }
-        start();
+        start(null);
     }
 
-    private void start() {
-        if (callerTrusted()) DuetCall.start(this);
+    private void start(String channel) {
+        if (callerTrusted()) DuetCall.start(this, channel);
     }
 
     private void stop() {
@@ -163,10 +185,12 @@ public final class DuetMediaService extends MediaBrowserService implements DuetC
     }
 
     @Override public void onState(CallState state) {
+        // 正在聽的時候，第二行改說切到了哪個頻道（或沒切成）。
+        String detail = state == CallState.LISTENING && DuetCall.note() != null ? DuetCall.note() : state.detail;
         session.setMetadata(new MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, TALK)
             .putString(MediaMetadata.METADATA_KEY_TITLE, state.title)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, state.detail)
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, detail)
             .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
             .build());
         long actions = PlaybackState.ACTION_PLAY_FROM_MEDIA_ID | PlaybackState.ACTION_PLAY_FROM_SEARCH;

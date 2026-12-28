@@ -100,7 +100,9 @@ public final class TriggerActivity extends Activity {
         } else {
             intent = getPackageManager().getLaunchIntentForPackage(DuetProbe.DUET);
             if (intent == null) return false;
-            DuetTapService.arm(true);
+            String channel = DuetCall.channel();
+            if (channel != null && !DuetTapService.isOn()) DuetCall.setNote("代按服務沒開，沒有切換頻道");
+            DuetTapService.armTalk(channel);
         }
         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         return true;
@@ -115,7 +117,7 @@ public final class TriggerActivity extends Activity {
         if (DuetTapService.isOn()) {
             Intent duet = getPackageManager().getLaunchIntentForPackage(DuetProbe.DUET);
             if (duet != null) {
-                DuetTapService.arm(false);
+                DuetTapService.armEnd();
                 startActivity(duet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 finish();
                 return;

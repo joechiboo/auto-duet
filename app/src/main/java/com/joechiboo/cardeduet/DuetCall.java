@@ -37,6 +37,10 @@ final class DuetCall {
     private static Context app;
     private static long lastStart = -DEBOUNCE_MS;
     private static long startedAt;
+    /** 這次要先切過去的頻道；null 表示留在目前的頻道。 */
+    private static String channel;
+    /** 正在聽的時候，車機第二行要顯示的補充說明（切到哪個頻道、或沒切成）。 */
+    private static String note;
 
     private DuetCall() {}
 
@@ -47,6 +51,12 @@ final class DuetCall {
 
     static void setListener(Listener l) { listener = l; }
 
+    static String channel() { return channel; }
+
+    static String note() { return note; }
+
+    static void setNote(String text) { note = text; }
+
     static void set(CallState next) {
         if (state == next) return;
         Log.i(TAG, state + " → " + next);
@@ -56,7 +66,10 @@ final class DuetCall {
         if (listener != null) listener.onState(next);
     }
 
-    static void start(Context context) {
+    static void start(Context context) { start(context, null); }
+
+    /** toChannel 不是 null 時，先切到那個頻道再開始聽（要開代按服務）。 */
+    static void start(Context context, String toChannel) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastStart < DEBOUNCE_MS) return;
         lastStart = now;
@@ -64,6 +77,8 @@ final class DuetCall {
         app = context.getApplicationContext();
         stopTimers();
         tracker = null;
+        channel = toChannel;
+        note = null;
         set(CallState.STARTING);
         open(TriggerActivity.START);
     }

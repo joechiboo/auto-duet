@@ -22,7 +22,7 @@ javac -Xlint:all,-options,-deprecation,-serial --release 8 -cp "$out/stubs:$api"
   $(find "$main/java" "$out/gen" -name '*.java')
 javac -nowarn --release 8 -cp "$out/classes:$junit" -d "$out/test" $(find app/src/test -name '*.java')
 java -cp "$out/test:$out/classes:$junit" org.junit.runner.JUnitCore \
-  com.joechiboo.cardeduet.LabelMatcherTest com.joechiboo.cardeduet.MicTrackerTest
+  com.joechiboo.cardeduet.LabelMatcherTest com.joechiboo.cardeduet.MicTrackerTest com.joechiboo.cardeduet.ChannelsTest
 dalvik-exchange --dex --min-sdk-version=26 --output="$out/classes.dex" "$out/classes"
 (cd "$out" && zip -q base.apk classes.dex)
 zipalign -f 4 "$out/base.apk" "$out/aligned.apk"
