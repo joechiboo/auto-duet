@@ -158,6 +158,7 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 - **車機顯示「手機不允許開啟畫面」**：上層顯示權限沒開。
 - **顯示「Duet 已開啟，但沒有開始收音」**：有開 Duet，但沒按到語音鈕，見第一段第 3 步。
 - **Android Auto 裡看不到 App**：確認「不明的來源」與自訂啟動器，再重開 Android Auto。圖示錯亂時 `adb shell am force-stop com.google.android.projection.gearhead`。
+- **DHU 一直停在「Waiting for phone」**：DHU 要有自己的主控台視窗，從腳本或背景啟動時它一連上就會結束，手機端的伺服器之後就不再接連線。在通知列停止伺服器，再從 Android Auto 設定重新啟動；Windows 用 `Start-Process` 或直接點兩下開 DHU。
 - **看 log**：`adb logcat -s CarDuet`
 
 ## 架構
