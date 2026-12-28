@@ -185,9 +185,9 @@ public final class DuetMediaService extends MediaBrowserService implements DuetC
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         canvas.drawColor(getResources().getColor(R.color.icon_background));
-        Drawable mic = getDrawable(R.drawable.ic_mic);
-        mic.setBounds(0, 0, size, size);
-        mic.draw(canvas);
+        Drawable voice = getDrawable(R.drawable.ic_voice);
+        voice.setBounds(0, 0, size, size);
+        voice.draw(canvas);
         return bitmap;
     }
 }
