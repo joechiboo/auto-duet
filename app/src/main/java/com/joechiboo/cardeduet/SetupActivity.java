@@ -26,6 +26,8 @@ public final class SetupActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout page;
     private TextView stateLine;
+    /** 平常用不到的兩段（預設助理、檢查報告）是否展開。 */
+    private boolean advanced;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -123,6 +125,11 @@ public final class SetupActivity extends Activity {
             });
             page.addView(box);
         }
+
+        button(advanced ? "收起進階設定" : "顯示進階設定（預設助理、檢查報告）", new View.OnClickListener() {
+            @Override public void onClick(View v) { advanced = !advanced; build(); }
+        });
+        if (!advanced) return;
 
         heading("5. 預設助理（選用）");
         text(probe.isAssistant ? "目前是 Claude Duet。" : "目前不是 Claude Duet，「叫出預設助理」兩項不能用。", 14);
